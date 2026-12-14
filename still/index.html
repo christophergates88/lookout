@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Still</title>
+<meta name="theme-color" content="#070b14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Still">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+:root{
+  --bg:#070b14; --bg2:#0c1324; --panel:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+  --ink:#eaf2ff; --soft:#8fa3bf; --dim:#5b6b84;
+  --teal:#5eead4; --blue:#60a5fa; --violet:#a78bfa; --amber:#fbbf24; --rose:#fb7185; --good:#34d399;
+  --font: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, "Segoe UI", sans-serif;
+  --safe-t: env(safe-area-inset-top); --safe-b: env(safe-area-inset-bottom);
+  color-scheme: dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;
+  background:radial-gradient(120% 70% at 50% -10%,#13254a 0%,transparent 60%),radial-gradient(90% 60% at 100% 110%,#1a1340 0%,transparent 60%),var(--bg)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:560px;margin:0 auto;padding:calc(var(--safe-t) + 14px) 18px calc(var(--safe-b) + 96px)}
+header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.logo{width:30px;height:30px;border-radius:50%;position:relative;background:radial-gradient(circle,#5eead4 0 30%,rgba(94,234,212,.25) 31% 60%,transparent 61%);animation:breathe 10s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(.78)}50%{transform:scale(1.05)}}
+header h1{font-size:24px;font-weight:700;letter-spacing:-.02em}
+header .sp{flex:1}
+.chip{font-size:13px;color:var(--soft);padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.chip b{color:var(--amber)}
+.icon-btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--teal);font-weight:600}
+.muted{color:var(--soft)}
+.small{font-size:13px}
+.hero{position:relative;overflow:hidden;padding:0}
+.hero canvas{display:block;width:100%;height:230px}
+.hero .body{padding:0 18px 18px;margin-top:-28px;position:relative}
+.hero h2{font-size:28px;letter-spacing:-.02em;margin:6px 0 6px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.pill{font-size:12.5px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--soft)}
+.pill.ev3{color:var(--good)} .pill.ev2{color:var(--blue)} .pill.ev1{color:var(--amber)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;border-radius:16px;font-weight:700;font-size:17px;
+  background:linear-gradient(135deg,#5eead4,#60a5fa);color:#04121c;box-shadow:0 10px 30px -10px rgba(94,234,212,.6);transition:transform .15s}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:rgba(255,255,255,.06);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.path{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:12px}
+.dot{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--dim);border:1.5px solid rgba(255,255,255,.12);position:relative}
+.dot.done{background:linear-gradient(135deg,#5eead4,#60a5fa);color:#04121c;border-color:transparent}
+.dot.today{color:var(--ink);border-color:var(--teal)}
+.dot.today::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--teal);animation:ping 2s ease-out infinite}
+@keyframes ping{0%{opacity:.8;transform:scale(.85)}100%{opacity:0;transform:scale(1.35)}}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
+.tile .v{font-size:30px;font-weight:700;letter-spacing:-.03em}
+.tile .l{font-size:12.5px;color:var(--soft);margin-top:2px}
+.list .item{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.list .item:last-child{border-bottom:0}
+.num{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;border:1.5px solid rgba(255,255,255,.14);color:var(--soft)}
+.num.done{background:linear-gradient(135deg,#5eead4,#60a5fa);color:#04121c;border-color:transparent}
+.num.today{border-color:var(--teal);color:var(--ink)}
+.item .t{font-weight:600}
+.item .s{font-size:13px;color:var(--soft)}
+.item .grow{flex:1}
+.week h3{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--soft);margin:4px 0 2px}
+.bars .b{margin:12px 0}
+.bars .top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.bars .track{height:10px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.bars .fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#60a5fa,#5eead4);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.bars .b.best .fill{background:linear-gradient(90deg,#34d399,#a7f3d0)}
+.fact{padding:16px 18px}
+.fact .claim{font-size:13px;color:var(--rose);font-weight:600;margin-bottom:6px}
+.fact .claim::before{content:"Ad says  ";color:var(--dim);font-weight:500}
+.fact p{line-height:1.5}
+.fact.good .claim{color:var(--good)} .fact.good .claim::before{content:""}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;padding:8px 12px calc(var(--safe-b) + 8px);
+  background:linear-gradient(transparent,rgba(7,11,20,.92) 30%);}
+nav.tabs .in{display:flex;gap:4px;padding:6px;border-radius:22px;background:rgba(20,28,46,.82);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+nav.tabs button{padding:10px 14px;border-radius:16px;font-size:14px;font-weight:600;color:var(--soft);transition:all .2s}
+nav.tabs button.on{background:rgba(94,234,212,.14);color:var(--teal)}
+.view{display:none;animation:rise .45s cubic-bezier(.2,.8,.2,1)}
+.view.on{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* sheets */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:560px;margin:0 auto;background:#0f172b;border:1px solid var(--line);border-bottom:0;
+  border-radius:26px 26px 0 0;padding:22px 20px calc(var(--safe-b) + 20px);transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);max-height:88dvh;overflow:auto}
+.sheet.on{transform:none}
+.sheet h2{font-size:22px;margin-bottom:6px}
+.grab{width:40px;height:5px;border-radius:9px;background:rgba(255,255,255,.18);margin:-8px auto 14px}
+.big-num{font-size:76px;font-weight:700;text-align:center;letter-spacing:-.04em;margin:8px 0 0;transition:color .2s}
+.scale-l{display:flex;justify-content:space-between;font-size:12.5px;color:var(--soft);margin:2px 2px 18px}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:34px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:linear-gradient(90deg,#34d399,#fbbf24 55%,#fb7185)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-11px;border-radius:50%;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.5)}
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0 16px}
+.seg button{padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:14.5px}
+.seg button.on{border-color:var(--teal);color:var(--teal);background:rgba(94,234,212,.1)}
+.ev{display:flex;gap:4px;align-items:center}
+.ev i{width:18px;height:6px;border-radius:9px;background:rgba(255,255,255,.12)}
+.ev i.on{background:var(--good)}
+/* session */
+#session{position:fixed;inset:0;z-index:60;background:#03060d;display:none;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#session.on{display:block}
+#session canvas{position:absolute;inset:0;width:100%;height:100%}
+.s-top{position:absolute;left:0;right:0;top:0;padding:calc(var(--safe-t) + 12px) 20px 0;display:flex;align-items:center;gap:10px}
+.s-top .name{font-weight:600;color:var(--soft);font-size:15px}
+.s-top .sp{flex:1}
+.s-top .time{font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;color:var(--soft)}
+.s-prog{position:absolute;left:20px;right:20px;top:calc(var(--safe-t) + 44px);height:3px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.s-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5eead4,#60a5fa)}
+.s-center{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;pointer-events:none}
+.s-phase{font-size:30px;font-weight:700;letter-spacing:-.02em;text-shadow:0 2px 20px rgba(0,0,0,.8)}
+.s-count{font-size:16px;color:rgba(255,255,255,.7);margin-top:6px;font-variant-numeric:tabular-nums;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.s-cue{position:absolute;left:24px;right:24px;bottom:calc(var(--safe-b) + 120px);text-align:center;font-size:18px;line-height:1.45;color:#dbe7ff;min-height:52px;transition:opacity .6s}
+.s-bot{position:absolute;left:0;right:0;bottom:0;padding:0 20px calc(var(--safe-b) + 22px);display:flex;gap:10px}
+.s-bot button{flex:1;padding:14px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-weight:600}
+.s-tally{position:absolute;left:0;right:0;top:calc(var(--safe-t) + 70px);text-align:center;color:var(--soft);font-size:14px}
+.res{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 0}
+.res .n{font-size:56px;font-weight:700;letter-spacing:-.04em}
+.res .arrow{font-size:26px;color:var(--soft)}
+.toast{position:fixed;left:50%;top:calc(var(--safe-t) + 14px);transform:translate(-50%,-140%);z-index:80;background:#13203a;border:1px solid var(--line);padding:10px 16px;border-radius:14px;font-size:14px;transition:transform .35s}
+.toast.on{transform:translate(-50%,0)}
+svg text{font-family:var(--font)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true"></div>
+    <h1>Still</h1>
+    <div class="sp"></div>
+    <div class="chip" id="streakChip"><b>0</b> day streak</div>
+    <button class="icon-btn" id="openSettings" aria-label="Settings">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+    </button>
+  </header>
+
+  <!-- TODAY -->
+  <section class="view on" id="v-today">
+    <div class="card hero">
+      <canvas id="heroCanvas"></canvas>
+      <div class="body">
+        <div class="eyebrow" id="tDay">Day 1 of 21</div>
+        <h2 id="tName">Long exhale</h2>
+        <p class="muted" id="tGoal"></p>
+        <div class="meta" id="tMeta"></div>
+        <button class="btn" id="tStart">Begin session</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row" style="align-items:center">
+        <div style="flex:2">
+          <div class="eyebrow" style="color:var(--amber)">Fast reset</div>
+          <p style="margin-top:4px;font-weight:600">1 minute of cyclic sighing</p>
+          <p class="muted small" style="margin-top:2px">The quickest tested way to bring stress down.</p>
+        </div>
+        <button class="btn ghost" id="quickStart" style="flex:1;padding:14px">Go</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row" style="align-items:baseline"><div class="eyebrow">Your 21 days</div><div class="muted small" style="text-align:right" id="pathCount">0 / 21</div></div>
+      <div class="path" id="path"></div>
+    </div>
+    <div class="card" id="todayInsight" style="display:none"></div>
+  </section>
+
+  <!-- PROGRAM -->
+  <section class="view" id="v-program">
+    <div class="card"><div class="list" id="programList"></div></div>
+  </section>
+
+  <!-- INSIGHTS -->
+  <section class="view" id="v-insights">
+    <div class="tiles" id="tiles"></div>
+    <div class="card">
+      <div class="eyebrow">Stress before → after</div>
+      <p class="muted small" style="margin:4px 0 8px">Your last sessions. Amber is before, teal is after.</p>
+      <div id="dumbbell"></div>
+    </div>
+    <div class="card">
+      <div class="eyebrow">What works for you</div>
+      <p class="muted small" style="margin-top:4px">Average stress drop by technique.</p>
+      <div class="bars" id="techBars"></div>
+    </div>
+    <p class="muted small" style="padding:0 6px;line-height:1.5">These are your own ratings, so expectation plays a part too. They are still the best guide to which technique suits you.</p>
+  </section>
+
+  <!-- FACTS -->
+  <section class="view" id="v-facts">
+    <div class="card fact"><div class="claim">“Your pineal gland is activating.”</div><p>The pineal gland makes melatonin. It's controlled by light signals from your eyes, not by sound, and there's no sensation you could feel from it.</p></div>
+    <div class="card fact"><div class="claim">“528 Hz: cellular repair, DNA healing.”</div><p>No credible study shows any audio frequency repairs DNA or cells. The idea comes from 1990s New Age books, not research.</p></div>
+    <div class="card fact"><div class="claim">“Each frequency does something different.”</div><p>The ad contradicts itself. 528 Hz is “DNA healing” on Day 2 and “self-love” on Day 12. 417 Hz is “release fear” and later “emotional reset.” 465 Hz isn't even in the set it claims to use.</p></div>
+    <div class="card fact"><div class="claim">“It's not a drug.”</div><p>True. What people feel is real relaxation from sitting still, breathing slowly and listening to calm sound, and any calming sound does that. The specific number of Hz doesn't matter.</p></div>
+    <div class="card fact good"><div class="claim">What actually works</div><p>Slow breathing, cyclic sighing, muscle relaxation and body scans are all supported by controlled studies. Still uses only those, and it measures whether they work for you instead of asking you to take it on faith.</p></div>
+    <div class="card"><div class="eyebrow">Evidence behind each technique</div><div class="list" id="evList" style="margin-top:6px"></div></div>
+  </section>
+</div>
+
+<nav class="tabs"><div class="in">
+  <button data-v="today" class="on">Today</button>
+  <button data-v="program">21 Days</button>
+  <button data-v="insights">Insights</button>
+  <button data-v="facts">Facts</button>
+</div></nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet"></div>
+
+<div id="session">
+  <canvas id="sCanvas"></canvas>
+  <div class="s-top"><span class="name" id="sName"></span><span class="sp"></span><span class="time" id="sTime">0:00</span></div>
+  <div class="s-prog"><i id="sProg"></i></div>
+  <div class="s-tally" id="sTally"></div>
+  <div class="s-center"><div class="s-phase" id="sPhase">Get comfortable</div><div class="s-count" id="sCount"></div></div>
+  <div class="s-cue" id="sCue"></div>
+  <div class="s-bot">
+    <button id="sSound">Sound on</button>
+    <button id="sSlip" style="display:none">Lost count</button>
+    <button id="sEnd">End</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ---------- Techniques ---------- */
+const TECH = {
+  sigh:{name:"Cyclic sighing",ev:3,pattern:[["in",2.2],["in2",1],["out",6]],
+    how:"Breathe in fully through your nose, take a short second sip to top up, then let it out slowly through your mouth.",
+    why:"In a 2023 Stanford study, 5 minutes a day for a month improved mood and lowered breathing rate more than mindfulness meditation did.",
+    tips:["Full breath in through the nose…","…then a short second sip to top up.","Let the exhale run long and slow through your mouth.","Keep it easy. No forcing."]},
+  resonance:{name:"Resonance breathing",ev:3,pattern:[["in",5.5],["out",5.5]],
+    how:"Smooth, even breaths at about 5½ per minute: 5½ seconds in, 5½ seconds out.",
+    why:"At around 6 breaths a minute your heart rate rises and falls in step with your breath, which raises heart-rate variability. Reviews of many trials link it to lower stress and anxiety.",
+    tips:["Breathe low into the belly.","Smooth and even, like a slow wave.","Follow the orb. No need to fill up completely.","If you feel lightheaded, breathe a little smaller."]},
+  box:{name:"Box breathing",ev:2,pattern:[["in",4],["hold",4],["out",4],["hold2",4]],
+    how:"In for 4, hold for 4, out for 4, hold for 4.",
+    why:"It slows you to under 4 breaths a minute and gives your mind a simple count to follow. The calm comes from the slow pace. It's been used in military and first-responder training for decades.",
+    tips:["Square and steady: four equal sides.","Hold gently. Don't clamp your throat.","Let your shoulders drop on every exhale."]},
+  exhale:{name:"Long exhale",ev:3,pattern:[["in",4],["out",6]],
+    how:"In for 4, out for 6. Making the out-breath longer is the simplest calming tool you have.",
+    why:"Your heart naturally slows a little on every exhale. Making the exhale longer tips the balance toward calm. Slow breathing with long exhales is consistently linked to lower stress.",
+    tips:["In through the nose for 4.","Out slowly for 6, like fogging a mirror.","Let the exhale do the work."]},
+  exhale8:{name:"Extended exhale",ev:2,pattern:[["in",4],["out",8]],
+    how:"In for 4, out for 8. A deeper version of the long exhale.",
+    why:"Breathing out for twice as long as you breathe in slows your breathing further and gives a stronger calming effect. It's useful before sleep.",
+    tips:["Out through pursed lips makes 8 easier.","If 8 feels tight, let the in-breath be smaller.","Heavy, slow, unhurried."]},
+  bodyscan:{name:"Body scan",ev:3,pattern:[["in",4],["out",6]],
+    how:"Move your attention slowly through your body and notice what's there without changing anything.",
+    why:"A core part of the MBSR program. Meta-analyses of controlled trials show moderate reductions in stress and anxiety.",
+    guided:["Let your eyes close or soften your gaze.","Notice the weight of your body where it's supported.","Bring attention to your feet: warm, cool, tingling, or nothing at all.","Move up through your calves and knees.","Thighs and hips. Let them be heavy.","Lower back and belly. Let the belly move with each breath.","Chest and upper back. Notice the rise and fall.","Hands and arms. Let your fingers go loose.","Shoulders. Let them drop away from your ears.","Neck and jaw. Unclench your teeth.","Face, eyes, forehead. Let it all smooth out.","Now the whole body at once, just breathing."]},
+  pmr:{name:"Muscle relaxation",ev:3,
+    how:"Tense one muscle group for 5 seconds, then release and feel the difference. Work through the whole body.",
+    why:"Progressive muscle relaxation has been studied since the 1930s and is one of the best-supported relaxation methods for anxiety and sleep.",
+    groups:["Hands: make tight fists","Arms: bend and tighten","Shoulders: lift them to your ears","Face: scrunch your eyes and jaw","Chest and back: squeeze your shoulder blades","Stomach: tighten your belly","Thighs and seat: squeeze","Calves and feet: point your toes"]},
+  counting:{name:"Breath counting",ev:2,
+    how:"Breathe naturally. Tap the screen at the end of each exhale and count up to 10, then start over.",
+    why:"Trains steady attention. Breath counting is a standard measure of mindfulness in research, and it gets better with practice. Still tracks how well you're doing.",
+    tips:["Don't control the breath. Just notice it.","Tap anywhere as each exhale ends.","At 10, start again at 1.","Lost count? Tap “Lost count.” Noticing that you drifted is the practice."]},
+  nsdr:{name:"Deep rest",ev:1,pattern:[["in",4],["out",7]],
+    how:"Lie down. A slow guided tour of the body followed by complete rest, in the style of yoga nidra.",
+    why:"Early studies show better relaxation and sleep quality. The evidence is promising but not as strong as for the others, and Still says so.",
+    guided:["Lie down. Let the floor or bed hold all of you.","Make the exhale long and slow, and let it get heavier.","Right hand, right arm, right shoulder. Just let them be noticed.","Left hand, left arm, left shoulder.","Right leg, from the hip down to the toes.","Left leg, from the hip down to the toes.","The whole back, resting.","Feel the body as heavy, as if sinking.","Now light, as if barely there.","Notice the space behind your closed eyes.","Nothing to do now. Rest as awareness.","Stay here. Let the breath breathe itself."]}
+};
+const PROGRAM = [
+  [1,"exhale",5,"Make the out-breath longer than the in-breath. It's the simplest calming tool you have."],
+  [2,"sigh",5,"Learn the double inhale and long sigh, the fastest-acting technique here."],
+  [3,"box",5,"A steady four-sided rhythm to give your mind something to hold onto."],
+  [4,"resonance",6,"Find the slow pace where your heart and breath move together."],
+  [5,"bodyscan",7,"Shift from breathing to noticing. Travel slowly through the body."],
+  [6,"sigh",6,"Back to the sigh, a little longer this time."],
+  [7,"resonance",8,"End of week one. Settle into resonance for 8 minutes."],
+  [8,"pmr",8,"Tense and release. Learn what letting go actually feels like."],
+  [9,"exhale8",6,"Twice as long out as in. Great before sleep."],
+  [10,"resonance",10,"Ten minutes at resonance pace. Your longest yet."],
+  [11,"counting",8,"Count exhales to 10. Train your attention and track it."],
+  [12,"bodyscan",10,"A slower, deeper body scan."],
+  [13,"box",8,"Box breathing with longer holding power."],
+  [14,"sigh",7,"End of week two. Long cyclic sighing."],
+  [15,"counting",10,"Breath counting again. Compare your slips to Day 11."],
+  [16,"resonance",12,"Twelve minutes in the slow lane."],
+  [17,"nsdr",12,"Lie down for deep rest."],
+  [18,"pmr",10,"A full-body tense-and-release pass."],
+  [19,"sigh",8,"The sigh, now second nature."],
+  [20,"counting",12,"Your longest attention session."],
+  [21,"best",12,"Your graduation session uses whichever technique lowered your stress most."]
+];
+const WEEKS = ["Learn the breath","Settle the body","Steady the mind"];
+const EVL = {3:["Strong evidence","ev3"],2:["Good evidence","ev2"],1:["Early evidence","ev1"]};
+
+/* ---------- Storage ---------- */
+const KEY = "still.v1";
+let S = load();
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.sessions) return Object.assign({settings:{bed:"ocean",tones:true}},s); }catch(e){}
+  return {sessions:[],settings:{bed:"ocean",tones:true}};
+}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+const dayKey = d => { const x=new Date(d); return x.getFullYear()+"-"+(x.getMonth()+1)+"-"+x.getDate(); };
+function doneDays(){ const set=new Set(); S.sessions.forEach(s=>{ if(s.day && s.complete) set.add(s.day); }); return set; }
+function todayDay(){ const d=doneDays(); for(let i=1;i<=21;i++) if(!d.has(i)) return i; return 0; }
+function streak(){
+  const days=new Set(S.sessions.map(s=>dayKey(s.ts))); let n=0; const c=new Date();
+  if(!days.has(dayKey(c))) c.setDate(c.getDate()-1);
+  while(days.has(dayKey(c))){ n++; c.setDate(c.getDate()-1); }
+  return n;
+}
+function techStats(){
+  const m={};
+  S.sessions.forEach(s=>{ if(s.before==null||s.after==null) return; (m[s.tech]=m[s.tech]||[]).push(s.before-s.after); });
+  return Object.entries(m).map(([t,a])=>({t,n:a.length,avg:a.reduce((x,y)=>x+y,0)/a.length})).sort((a,b)=>b.avg-a.avg);
+}
+function bestTech(){ const st=techStats().filter(x=>x.n>=2); return st.length? st[0].t : "resonance"; }
+function resolveTech(t){ return t==="best" ? bestTech() : t; }
+
+/* ---------- UI helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("on"),2400); }
+function openSheet(html){ $("sheet").innerHTML='<div class="grab"></div>'+html; $("scrim").classList.add("on"); $("sheet").classList.add("on"); }
+function closeSheet(){ $("scrim").classList.remove("on"); $("sheet").classList.remove("on"); }
+$("scrim").onclick = ()=>{ if(!pendingCheck) closeSheet(); };
+function evBars(n){ return '<span class="ev">'+[1,2,3].map(i=>'<i class="'+(i<=n?"on":"")+'"></i>').join("")+'</span>'; }
+function stressColor(v){ return v<=3?"#34d399":v<=6?"#fbbf24":"#fb7185"; }
+function countUp(el,to,dec,suffix){ const t0=performance.now(),d=900; (function f(t){ const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3); el.textContent=(to*e).toFixed(dec)+(suffix||""); if(p<1) requestAnimationFrame(f); })(t0); }
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));
+  window.scrollTo(0,0); render(b.dataset.v);
+});
+
+/* ---------- Render ---------- */
+function render(which){
+  $("streakChip").innerHTML="<b>"+streak()+"</b> day streak";
+  if(!which||which==="today") renderToday();
+  if(!which||which==="program") renderProgram();
+  if(!which||which==="insights") renderInsights();
+  if(!which||which==="facts") renderFacts();
+}
+function renderToday(){
+  const d=todayDay(), done=doneDays();
+  let p, tech, mins, goal;
+  if(d){ p=PROGRAM[d-1]; tech=resolveTech(p[1]); mins=p[2]; goal=p[3];
+    $("tDay").textContent="Day "+d+" of 21 · "+WEEKS[Math.floor((d-1)/7)];
+  } else { tech=bestTech(); mins=10; goal="You finished all 21 days. Keep going with the technique that works best for you.";
+    $("tDay").textContent="Program complete"; }
+  const T=TECH[tech];
+  $("tName").textContent=T.name; $("tGoal").textContent=goal;
+  $("tMeta").innerHTML='<span class="pill">'+mins+' min</span><span class="pill '+EVL[T.ev][1]+'">'+EVL[T.ev][0]+'</span><button class="pill" id="tWhy" style="color:var(--ink)">How &amp; why ›</button>';
+  $("tWhy").onclick=()=>techSheet(tech,d||null,mins);
+  $("tStart").onclick=()=>beginFlow(tech,d||null,mins);
+  heroTech=tech;
+  $("path").innerHTML=PROGRAM.map(x=>'<div class="dot '+(done.has(x[0])?"done":x[0]===d?"today":"")+'">'+(done.has(x[0])?"✓":x[0])+'</div>').join("");
+  $("pathCount").textContent=done.size+" / 21";
+  const st=S.sessions.filter(s=>s.before!=null&&s.after!=null);
+  if(st.length){ const avg=st.reduce((a,s)=>a+s.before-s.after,0)/st.length;
+    $("todayInsight").style.display="block";
+    $("todayInsight").innerHTML='<div class="eyebrow">So far</div><p style="margin-top:6px;font-size:17px">Your stress drops <b style="color:var(--teal)">'+avg.toFixed(1)+' points</b> per session on average, over '+st.length+' session'+(st.length>1?"s":"")+'.</p>';
+  } else $("todayInsight").style.display="none";
+}
+function renderProgram(){
+  const d=todayDay(), done=doneDays(); let h="";
+  for(let w=0;w<3;w++){
+    h+='<div class="week"><h3 style="margin-top:'+(w?16:0)+'px">Week '+(w+1)+' · '+WEEKS[w]+'</h3>';
+    PROGRAM.slice(w*7,w*7+7).forEach(p=>{
+      const t=resolveTech(p[1]), T=TECH[t];
+      h+='<button class="item" data-day="'+p[0]+'"><span class="num '+(done.has(p[0])?"done":p[0]===d?"today":"")+'">'+(done.has(p[0])?"✓":p[0])+'</span><span class="grow"><div class="t">'+esc(T.name)+(p[1]==="best"?' <span class="muted small">(your best)</span>':'')+'</div><div class="s">'+p[2]+' min · '+EVL[T.ev][0]+'</div></span><span class="muted">›</span></button>';
+    });
+    h+='</div>';
+  }
+  $("programList").innerHTML=h;
+  $("programList").querySelectorAll(".item").forEach(b=>b.onclick=()=>{ const p=PROGRAM[b.dataset.day-1]; techSheet(resolveTech(p[1]),p[0],p[2]); });
+}
+function techSheet(tech,day,mins){
+  const T=TECH[tech];
+  openSheet('<div class="eyebrow">'+(day?"Day "+day:"Technique")+' · '+mins+' min</div><h2 style="margin-top:4px">'+esc(T.name)+'</h2>'+
+   '<p style="line-height:1.5;margin:10px 0">'+esc(T.how)+'</p>'+
+   '<div class="card" style="margin:14px 0"><div class="row" style="align-items:center;margin-bottom:8px"><div class="eyebrow">Why it works</div><div style="flex:none">'+evBars(T.ev)+'</div></div><p class="muted" style="line-height:1.5">'+esc(T.why)+'</p></div>'+
+   '<button class="btn" id="shStart">Begin</button>');
+  $("shStart").onclick=()=>{ closeSheet(); setTimeout(()=>beginFlow(tech,day,mins),250); };
+}
+function renderInsights(){
+  const st=S.sessions.filter(s=>s.before!=null&&s.after!=null);
+  const mins=S.sessions.reduce((a,s)=>a+s.secs,0)/60;
+  const avg=st.length? st.reduce((a,s)=>a+s.before-s.after,0)/st.length : 0;
+  $("tiles").innerHTML='<div class="tile"><div class="v" id="k1">0</div><div class="l">sessions</div></div><div class="tile"><div class="v" id="k2">0</div><div class="l">minutes calm</div></div><div class="tile"><div class="v" id="k3" style="color:var(--teal)">0</div><div class="l">avg stress drop</div></div><div class="tile"><div class="v" id="k4" style="color:var(--amber)">0</div><div class="l">day streak</div></div>';
+  countUp($("k1"),S.sessions.length,0); countUp($("k2"),mins,0); countUp($("k3"),avg,1); countUp($("k4"),streak(),0);
+  // dumbbell
+  const last=st.slice(-12);
+  if(!last.length){ $("dumbbell").innerHTML='<p class="muted small" style="padding:20px 0;text-align:center">Finish a session to see your chart.</p>'; }
+  else{
+    const W=340,H=200,pl=26,pr=10,pt=10,pb=22, n=last.length, step=(W-pl-pr)/Math.max(n,1);
+    const y=v=>pt+(10-v)/10*(H-pt-pb);
+    let g='';
+    [0,5,10].forEach(v=>{ g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="rgba(255,255,255,.07)"/><text x="'+(pl-8)+'" y="'+(y(v)+4)+'" fill="#5b6b84" font-size="10" text-anchor="end">'+v+'</text>'; });
+    last.forEach((s,i)=>{ const x=pl+step*(i+.5), y1=y(s.before), y2=y(s.after), len=Math.abs(y2-y1)||0.01;
+      g+='<line class="db-l" x1="'+x+'" x2="'+x+'" y1="'+y1+'" y2="'+y2+'" stroke="rgba(94,234,212,.5)" stroke-width="3" stroke-linecap="round" stroke-dasharray="'+len+'" stroke-dashoffset="'+len+'" style="transition:stroke-dashoffset .9s '+(i*.06)+'s cubic-bezier(.2,.8,.2,1)"/>'+
+        '<circle cx="'+x+'" cy="'+y1+'" r="5" fill="#fbbf24"/>'+
+        '<circle class="db-a" cx="'+x+'" cy="'+y1+'" r="5.5" fill="#5eead4" data-dy="'+(y2-y1)+'" style="transition:transform .9s '+(i*.06)+'s cubic-bezier(.2,.8,.2,1)"/>'+
+        '<text x="'+x+'" y="'+(H-6)+'" fill="#5b6b84" font-size="9.5" text-anchor="middle">'+(s.day?"D"+s.day:"•")+'</text>'; });
+    $("dumbbell").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%"><defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#5eead4"/></linearGradient></defs>'+g+'</svg>';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      document.querySelectorAll(".db-l").forEach(l=>l.style.strokeDashoffset=0);
+      document.querySelectorAll(".db-a").forEach(c=>c.style.transform="translateY("+c.dataset.dy+"px)");
+    }));
+  }
+  const ts=techStats();
+  if(!ts.length){ $("techBars").innerHTML='<p class="muted small" style="padding:14px 0">Try a few techniques and the ranking appears here.</p>'; }
+  else{
+    const mx=Math.max(1,...ts.map(x=>Math.abs(x.avg)));
+    $("techBars").innerHTML=ts.map((x,i)=>'<div class="b '+(i===0&&x.n>=2?"best":"")+'"><div class="top"><span>'+esc(TECH[x.t].name)+(i===0&&x.n>=2?' <span style="color:var(--good)">★ best</span>':'')+'</span><span class="muted">'+(x.avg>=0?"−":"+")+Math.abs(x.avg).toFixed(1)+' · '+x.n+'×</span></div><div class="track"><div class="fill" data-w="'+Math.max(4,Math.max(0,x.avg)/mx*100)+'"></div></div></div>').join("");
+    requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll("#techBars .fill").forEach(f=>f.style.width=f.dataset.w+"%")));
+  }
+  const cs=S.sessions.filter(s=>s.tech==="counting"&&s.rounds!=null);
+  if(cs.length){ const l=cs[cs.length-1]; $("techBars").insertAdjacentHTML("beforeend",'<p class="muted small" style="margin-top:12px">Breath counting, last session: '+l.rounds+' full rounds of 10, '+l.slips+' slip'+(l.slips===1?"":"s")+'.</p>'); }
+}
+function renderFacts(){
+  $("evList").innerHTML=Object.entries(TECH).map(([k,T])=>'<div class="item"><span class="grow"><div class="t">'+esc(T.name)+'</div><div class="s">'+EVL[T.ev][0]+'</div></span>'+evBars(T.ev)+'</div>').join("");
+}
+
+/* ---------- Settings ---------- */
+$("openSettings").onclick=()=>{
+  const b=S.settings.bed;
+  openSheet('<h2>Sound</h2><p class="muted small">Background sound gently rises and falls with your breath. Pick whatever you find calming. The exact pitch doesn\'t matter.</p>'+
+   '<div class="seg" id="bedSeg">'+[["ocean","Ocean"],["brown","Soft noise"],["pad","Warm pad"],["off","Silence"]].map(([k,l])=>'<button data-k="'+k+'" class="'+(b===k?"on":"")+'">'+l+'</button>').join("")+'</div>'+
+   '<div class="seg"><button id="tonesBtn" class="'+(S.settings.tones?"on":"")+'" style="grid-column:span 2">Breath tones: '+(S.settings.tones?"On":"Off")+'</button></div>'+
+   '<p class="muted small" style="margin-bottom:16px">Tip: if you hear nothing, check the ring/silent switch and volume.</p>'+
+   '<button class="btn ghost" id="resetBtn" style="color:var(--rose)">Reset all progress</button>');
+  $("bedSeg").querySelectorAll("button").forEach(x=>x.onclick=()=>{ S.settings.bed=x.dataset.k; save(); $("bedSeg").querySelectorAll("button").forEach(y=>y.classList.toggle("on",y===x)); previewBed(x.dataset.k); });
+  $("tonesBtn").onclick=e=>{ S.settings.tones=!S.settings.tones; save(); e.target.classList.toggle("on",S.settings.tones); e.target.textContent="Breath tones: "+(S.settings.tones?"On":"Off"); };
+  $("resetBtn").onclick=()=>{ if(confirm("Erase all sessions and start the 21 days over?")){ S.sessions=[]; save(); closeSheet(); render(); toast("Progress reset"); } };
+};
+function previewBed(k){ Snd.ensure(); Snd.stop(); if(k==="off") return; Snd.start(k); Snd.setBreath(.6); setTimeout(()=>{ if(!Sess) Snd.stop(); },2500); }
+
+/* ---------- Check-in flow ---------- */
+let pendingCheck=false;
+function checkIn(title,sub,btn,cb){
+  pendingCheck=true;
+  openSheet('<h2>'+title+'</h2><p class="muted small">'+sub+'</p><div class="big-num" id="ckN">5</div><input type="range" min="0" max="10" step="1" value="5" id="ckR"><div class="scale-l"><span>0 · calm</span><span>10 · maxed out</span></div><button class="btn" id="ckGo">'+btn+'</button>');
+  const r=$("ckR"), n=$("ckN"); const upd=()=>{ n.textContent=r.value; n.style.color=stressColor(+r.value); }; r.oninput=upd; upd();
+  $("ckGo").onclick=()=>{ pendingCheck=false; Snd.ensure(); closeSheet(); cb(+r.value); };
+}
+function beginFlow(tech,day,mins){
+  checkIn("How stressed are you right now?","Be honest. This is how Still learns what works for you.","Start",v=>setTimeout(()=>startSession(tech,day,mins,v),300));
+}
+
+/* ---------- Timeline ---------- */
+function buildTimeline(tech,durSec){
+  const T=TECH[tech], segs=[], cues=[]; let t=0;
+  if(tech==="pmr"){
+    let i=0;
+    while(t+17<=durSec-20){ const g=T.groups[i%T.groups.length];
+      segs.push({ph:"tense",dur:5,cue:g}); cues.push({at:t,text:g});
+      segs.push({ph:"release",dur:12}); cues.push({at:t+5,text:"Let go. Notice the difference."}); t+=17; i++; }
+    segs.push({ph:"out",dur:4}); cues.push({at:t,text:"Whole body: let everything go."}); t+=4;
+    const rest=Math.max(10,durSec-t); segs.push({ph:"free",dur:rest}); t+=rest;
+  } else if(tech==="counting"){
+    segs.push({ph:"free",dur:durSec}); t=durSec;
+    T.tips.forEach((x,i)=>cues.push({at:i*8,text:x}));
+  } else {
+    const cyc=T.pattern.reduce((a,p)=>a+p[1],0);
+    while(t<durSec-cyc*0.5){ T.pattern.forEach(p=>segs.push({ph:p[0],dur:p[1]})); t+=cyc; }
+    if(T.guided){ const step=t/T.guided.length; T.guided.forEach((x,i)=>cues.push({at:i*step,text:x})); }
+    else if(T.tips){ for(let a=0,i=0;a<t-10;a+=(i<T.tips.length?cyc*2:45),i++) cues.push({at:a,text:T.tips[i%T.tips.length]}); }
+  }
+  return {segs,cues,total:t};
+}
+const PH = {in:["Breathe in","#5eead4",1],in2:["Sip in a little more","#67e8f9",1],hold:["Hold","#a78bfa",-1],hold2:["Hold","#818cf8",-1],out:["Breathe out","#60a5fa",0],
+  tense:["Tense","#fbbf24",.22],release:["Let go","#5eead4",.95],free:["Breathe naturally","#7dd3fc",-2]};
+function phaseTarget(seg,tech){ if(tech==="sigh"&&seg.ph==="in") return .78; return PH[seg.ph][2]; }
+
+/* ---------- Sound engine ---------- */
+const Snd = {
+  ctx:null, nodes:[], bedGain:null, filt:null, on:true, kind:null,
+  ensure(){
+    if(!this.ctx){ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; this.ctx=new AC();
+      try{ if(navigator.audioSession) navigator.audioSession.type="playback"; }catch(e){} }
+    if(this.ctx.state==="suspended") this.ctx.resume();
+  },
+  noise(){
+    const c=this.ctx, len=c.sampleRate*6, b=c.createBuffer(2,len,c.sampleRate);
+    for(let ch=0;ch<2;ch++){ const d=b.getChannelData(ch); let last=0; for(let i=0;i<len;i++){ const w=Math.random()*2-1; last=(last+0.02*w)/1.02; d[i]=last*3.5; } }
+    const s=c.createBufferSource(); s.buffer=b; s.loop=true; return s;
+  },
+  start(kind){
+    if(!this.ctx||kind==="off") return; this.stop(); this.kind=kind; const c=this.ctx;
+    this.bedGain=c.createGain(); this.bedGain.gain.value=0; this.filt=c.createBiquadFilter(); this.filt.type="lowpass"; this.filt.frequency.value=500;
+    this.filt.connect(this.bedGain); this.bedGain.connect(c.destination);
+    if(kind==="pad"){ [110,164.81,220,277.18,329.63].forEach((f,i)=>{ const o=c.createOscillator(); o.type=i%2?"sine":"triangle"; o.frequency.value=f; o.detune.value=(i-2)*4;
+        const g=c.createGain(); g.gain.value=[.5,.35,.3,.18,.12][i]; o.connect(g); g.connect(this.filt); o.start(); this.nodes.push(o); }); }
+    else { const n=this.noise(); n.connect(this.filt); n.start(); this.nodes.push(n); }
+    this.bedGain.gain.setTargetAtTime(this.on?this.level(.5):0,c.currentTime,.8);
+  },
+  level(v){ const k=this.kind; return k==="pad" ? .05+.05*v : k==="brown" ? .16+.06*v : .10+.22*v; },
+  setBreath(v){ if(!this.filt||!this.ctx) return; const t=this.ctx.currentTime, k=this.kind;
+    const f = k==="pad" ? 380+700*v : k==="brown" ? 420+300*v : 260+1300*v*v;
+    this.filt.frequency.setTargetAtTime(f,t,.25); this.bedGain.gain.setTargetAtTime(this.on?this.level(v):0,t,.35); },
+  tone(ph,dur){
+    if(!this.ctx||!this.on||!S.settings.tones) return; const c=this.ctx,t=c.currentTime;
+    let f0,f1; if(ph==="in"){f0=196;f1=262} else if(ph==="in2"){f0=262;f1=294} else if(ph==="out"||ph==="release"){f0=262;f1=174.6} else if(ph==="tense"){f0=147;f1=147} else return;
+    const o=c.createOscillator(), g=c.createGain(); o.type="sine"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+Math.max(.3,dur*.9));
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.045,t+.25); g.gain.setTargetAtTime(0,t+Math.max(.4,dur*.75),.25);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+1.5);
+  },
+  chime(){
+    if(!this.ctx||!this.on) return; const c=this.ctx,t=c.currentTime;
+    [[660,.09],[990,.05],[1320,.03]].forEach(([f,a])=>{ const o=c.createOscillator(),g=c.createGain(); o.frequency.value=f; g.gain.setValueAtTime(a,t); g.gain.exponentialRampToValueAtTime(.0001,t+4); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+4.2); });
+  },
+  tap(){ if(!this.ctx||!this.on) return; const c=this.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain(); o.frequency.value=880; g.gain.setValueAtTime(.05,t); g.gain.exponentialRampToValueAtTime(.0001,t+.4); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+.5); },
+  stop(){ this.nodes.forEach(n=>{ try{n.stop()}catch(e){} }); this.nodes=[]; if(this.bedGain){ try{this.bedGain.disconnect()}catch(e){} } this.bedGain=null; this.filt=null; this.kind=null; }
+};
+
+/* ---------- Session ---------- */
+let Sess=null, wake=null;
+async function lockWake(){ try{ if("wakeLock" in navigator) wake=await navigator.wakeLock.request("screen"); }catch(e){} }
+document.addEventListener("visibilitychange",()=>{ if(Sess&&document.visibilityState==="visible"){ lockWake(); Snd.ensure(); } });
+
+function startSession(tech,day,mins,before){
+  const T=TECH[tech], tl=buildTimeline(tech,mins*60);
+  Sess={tech,day,mins,before,tl,start:performance.now()+3000,idx:-1,v:0,vStart:0,col:[94,234,212],count:0,rounds:0,slips:0,cueIdx:-1,ended:false};
+  $("sName").textContent=T.name; $("sPhase").textContent="Get comfortable"; $("sCount").textContent="Starting in 3"; $("sCue").textContent=T.how; $("sTally").textContent="";
+  $("sSlip").style.display=tech==="counting"?"block":"none";
+  $("sSound").textContent=Snd.on?"Sound on":"Sound off";
+  $("session").classList.add("on"); sizeCanvas(); initParticles();
+  Snd.ensure(); if(S.settings.bed!=="off") Snd.start(S.settings.bed);
+  lockWake(); requestAnimationFrame(loop);
+}
+$("sSound").onclick=e=>{ e.stopPropagation(); Snd.on=!Snd.on; $("sSound").textContent=Snd.on?"Sound on":"Sound off"; Snd.ensure(); Snd.setBreath(Sess?Sess.v:.5); };
+$("sEnd").onclick=e=>{ e.stopPropagation(); endSession(false); };
+$("sSlip").onclick=e=>{ e.stopPropagation(); if(!Sess) return; Sess.slips++; Sess.count=0; updTally(); };
+$("session").addEventListener("pointerdown",e=>{
+  if(!Sess||Sess.tech!=="counting"||e.target.closest("button")) return;
+  if(performance.now()<Sess.start) return;
+  Sess.count++; Sess.pulse=1; Snd.tap(); if(Sess.count>=10){ Sess.rounds++; Sess.count=0; Sess.ring=1; } updTally();
+});
+function updTally(){ if(Sess.tech==="counting") $("sTally").textContent="Rounds of 10: "+Sess.rounds+"  ·  slips: "+Sess.slips; }
+const fmt=s=>{ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
+
+function endSession(finished){
+  if(!Sess||Sess.ended) return; Sess.ended=true;
+  const secs=Math.max(0,(performance.now()-Sess.start)/1000), x=Sess;
+  Snd.chime(); setTimeout(()=>Snd.stop(),finished?2500:300);
+  try{ wake&&wake.release(); }catch(e){} wake=null;
+  $("session").classList.remove("on");
+  if(secs<20){ Sess=null; toast("Session cancelled"); return; }
+  const complete = secs >= x.tl.total*0.8;
+  checkIn("And now?","Same scale. How stressed are you after "+fmt(secs)+"?","Save",after=>{
+    const rec={ts:Date.now(),day:x.day,tech:x.tech,secs:Math.round(Math.min(secs,x.tl.total)),before:x.before,after,complete};
+    if(x.tech==="counting"){ rec.rounds=x.rounds; rec.slips=x.slips; }
+    S.sessions.push(rec); save(); Sess=null; render(); result(rec);
+  });
+}
+function result(r){
+  const drop=r.before-r.after;
+  const msg = drop>=3?"That's a big shift. Notice what that feels like so you can find it again.":drop>=1?"Your stress came down. That's the nervous system doing its job.":drop===0?"No change today, and that's normal. Some days it takes a few sessions.":"Higher than before. That happens. Try the 1-minute sigh, or a different technique tomorrow.";
+  openSheet('<div class="eyebrow">'+(r.complete&&r.day?"Day "+r.day+" complete":"Session saved")+'</div><h2 style="margin-top:4px">'+esc(TECH[r.tech].name)+'</h2>'+
+   '<div class="res"><div class="n" style="color:'+stressColor(r.before)+'">'+r.before+'</div><div class="arrow">→</div><div class="n" id="rAfter" style="color:'+stressColor(r.after)+'">'+r.before+'</div></div>'+
+   '<p style="text-align:center;font-size:17px;margin-bottom:6px"><b style="color:'+(drop>0?"var(--teal)":"var(--soft)")+'">'+(drop>0?"−"+drop:drop<0?"+"+(-drop):"±0")+'</b> stress</p>'+
+   '<p class="muted" style="text-align:center;line-height:1.5;margin-bottom:18px">'+msg+'</p><button class="btn" id="rDone">Done</button>');
+  const el=$("rAfter"), t0=performance.now(); (function f(t){ const p=Math.min(1,(t-t0)/1100), e=1-Math.pow(1-p,3); el.textContent=Math.round(r.before+(r.after-r.before)*e); if(p<1) requestAnimationFrame(f); })(t0);
+  $("rDone").onclick=closeSheet;
+}
+
+/* ---------- Session canvas ---------- */
+const cv=$("sCanvas"), cx=cv.getContext("2d"); let W=0,H=0,DPR=1, parts=[];
+function sizeCanvas(){ DPR=Math.min(2,window.devicePixelRatio||1); W=cv.clientWidth; H=cv.clientHeight; cv.width=W*DPR; cv.height=H*DPR; cx.setTransform(DPR,0,0,DPR,0,0); }
+window.addEventListener("resize",()=>{ if(Sess) sizeCanvas(); sizeHero(); });
+function initParticles(){ parts=[]; for(let i=0;i<170;i++) parts.push({a:Math.random()*Math.PI*2,u:Math.random(),sp:(.04+Math.random()*.1)*(Math.random()<.5?-1:1),sz:.6+Math.random()*1.8,j:Math.random()*6.28}); }
+const ease=p=>.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,p)));
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+let lastT=0;
+function loop(now){
+  if(!Sess||Sess.ended) return;
+  const dt=Math.min(.05,(now-(lastT||now))/1000); lastT=now;
+  const x=Sess, el=(now-x.start)/1000;
+  let seg=null, segP=0, segLeft=0;
+  if(el<0){ $("sCount").textContent="Starting in "+Math.ceil(-el); }
+  else{
+    if(el>=x.tl.total){ endSession(true); return; }
+    let a=0,i=0; for(;i<x.tl.segs.length;i++){ if(el<a+x.tl.segs[i].dur) break; a+=x.tl.segs[i].dur; }
+    i=Math.min(i,x.tl.segs.length-1); seg=x.tl.segs[i]; segP=(el-a)/seg.dur; segLeft=seg.dur-(el-a);
+    if(i!==x.idx){ x.idx=i; x.vStart=x.v; $("sPhase").textContent=PH[seg.ph][0]; Snd.tone(seg.ph,seg.dur); }
+    const tgt=phaseTarget(seg,x.tech);
+    if(tgt===-2) x.v=.5+.32*Math.sin(el*2*Math.PI/9); else if(tgt>=0) x.v=x.vStart+(tgt-x.vStart)*ease(segP);
+    $("sCount").textContent = seg.ph==="free" ? (x.tech==="counting"?"Tap at the end of each exhale  ·  "+x.count+" / 10":"") : String(Math.ceil(segLeft));
+    let ci=-1; x.tl.cues.forEach((c,k)=>{ if(el>=c.at) ci=k; });
+    if(ci!==x.cueIdx&&ci>=0){ x.cueIdx=ci; const ce=$("sCue"); ce.style.opacity=0; setTimeout(()=>{ ce.textContent=x.tl.cues[ci].text; ce.style.opacity=1; },400); }
+    $("sTime").textContent=fmt(x.tl.total-el); $("sProg").style.width=(el/x.tl.total*100)+"%";
+  }
+  Snd.setBreath(x.v);
+  // color
+  const tc=hex(seg?PH[seg.ph][1]:"#5eead4"); for(let k=0;k<3;k++) x.col[k]+=(tc[k]-x.col[k])*Math.min(1,dt*2.5);
+  const [r,g,b]=x.col.map(Math.round), S0=Math.min(W,H), cxp=W/2, cyp=H*.46;
+  const R=S0*(.13+.15*x.v)*(1+(x.pulse||0)*.06); if(x.pulse) x.pulse=Math.max(0,x.pulse-dt*3);
+  cx.clearRect(0,0,W,H);
+  let bg=cx.createRadialGradient(cxp,cyp,0,cxp,cyp,S0*.9); bg.addColorStop(0,`rgba(${r},${g},${b},${.10+.12*x.v})`); bg.addColorStop(1,"rgba(3,6,13,0)"); cx.fillStyle=bg; cx.fillRect(0,0,W,H);
+  // particles: flow in on inhale, out on exhale, orbit on hold
+  const dir = !seg?0 : (seg.ph==="in"||seg.ph==="in2"||seg.ph==="tense")?-1 : (seg.ph==="out"||seg.ph==="release")?1 : 0;
+  const spd = seg? (dir? .9/Math.max(1.5,seg.dur):.02) : .05;
+  cx.globalCompositeOperation="lighter";
+  for(const p of parts){
+    p.u+=dir*spd*dt*(.6+p.sz*.3); if(dir===0) p.u+=Math.sin(now/1000+p.j)*.002;
+    if(p.u<0){ p.u+=1; p.a=Math.random()*6.28; } if(p.u>1){ p.u-=1; p.a=Math.random()*6.28; }
+    p.a+=p.sp*dt*(dir===0?1.8:1);
+    const rad=R*1.05+p.u*S0*.42, px=cxp+Math.cos(p.a)*rad, py=cyp+Math.sin(p.a)*rad;
+    const al=(1-p.u)*(.35+.4*Math.sin(now/600+p.j)**2);
+    cx.fillStyle=`rgba(${r},${g},${b},${al})`; cx.beginPath(); cx.arc(px,py,p.sz,0,6.283); cx.fill();
+  }
+  // orb glow + body
+  let gl=cx.createRadialGradient(cxp,cyp,R*.6,cxp,cyp,R*2.1); gl.addColorStop(0,`rgba(${r},${g},${b},.35)`); gl.addColorStop(1,`rgba(${r},${g},${b},0)`);
+  cx.fillStyle=gl; cx.beginPath(); cx.arc(cxp,cyp,R*2.1,0,6.283); cx.fill();
+  cx.globalCompositeOperation="source-over";
+  let og=cx.createRadialGradient(cxp-R*.3,cyp-R*.35,R*.1,cxp,cyp,R); og.addColorStop(0,`rgba(255,255,255,.55)`); og.addColorStop(.35,`rgba(${r},${g},${b},.75)`); og.addColorStop(1,`rgba(${r*.35|0},${g*.35|0},${b*.5|0},.9)`);
+  cx.fillStyle=og; cx.beginPath(); cx.arc(cxp,cyp,R,0,6.283); cx.fill();
+  // phase ring
+  const RR=S0*.31+14;
+  cx.lineWidth=3; cx.strokeStyle="rgba(255,255,255,.07)"; cx.beginPath(); cx.arc(cxp,cyp,RR,0,6.283); cx.stroke();
+  if(seg&&seg.ph!=="free"){ cx.strokeStyle=`rgba(${r},${g},${b},.9)`; cx.lineCap="round"; cx.beginPath(); cx.arc(cxp,cyp,RR,-Math.PI/2,-Math.PI/2+segP*6.283); cx.stroke(); }
+  if(x.ring){ cx.strokeStyle=`rgba(94,234,212,${x.ring})`; cx.lineWidth=2; cx.beginPath(); cx.arc(cxp,cyp,RR+(1-x.ring)*60,0,6.283); cx.stroke(); x.ring=Math.max(0,x.ring-dt*1.2); }
+  if(x.tech==="counting"&&seg){ for(let k=0;k<10;k++){ const a=-Math.PI/2+k/10*6.283; cx.fillStyle=k<x.count?"rgba(94,234,212,.95)":"rgba(255,255,255,.14)"; cx.beginPath(); cx.arc(cxp+Math.cos(a)*(RR+22),cyp+Math.sin(a)*(RR+22),4,0,6.283); cx.fill(); } }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- Hero idle animation ---------- */
+const hc=$("heroCanvas"), hx=hc.getContext("2d"); let HW=0,HH=0, heroTech="exhale", hp=[], heroFont="600 13px "+getComputedStyle(document.body).fontFamily;
+function sizeHero(){ const d=Math.min(2,window.devicePixelRatio||1); HW=hc.clientWidth; HH=hc.clientHeight; hc.width=HW*d; hc.height=HH*d; hx.setTransform(d,0,0,d,0,0); }
+for(let i=0;i<90;i++) hp.push({a:Math.random()*6.28,u:Math.random(),sp:(Math.random()-.5)*.3,sz:.5+Math.random()*1.5});
+function hero(now){
+  requestAnimationFrame(hero);
+  if(Sess||document.hidden||!$("v-today").classList.contains("on")) return;
+  const T=TECH[heroTech], pat=T.pattern||[["in",4],["out",6]], cyc=pat.reduce((a,p)=>a+p[1],0);
+  let t=(now/1000)%cyc, v=0, ph="in", a=0, vs=0;
+  for(const p of pat){ const tg=p[0]==="in"?(heroTech==="sigh"?.78:1):p[0]==="in2"?1:p[0]==="out"?0:null;
+    if(t<a+p[1]){ ph=p[0]; v= tg===null? vs : vs+(tg-vs)*ease((t-a)/p[1]); break; } a+=p[1]; vs= tg===null? vs: tg; }
+  const col=hex(PH[ph][1]), cxp=HW/2, cyp=HH*.5, R=HH*(.14+.12*v);
+  hx.clearRect(0,0,HW,HH);
+  const dir=(ph==="in"||ph==="in2")?-1:ph==="out"?1:0;
+  hx.globalCompositeOperation="lighter";
+  for(const p of hp){ p.u+=dir*.0045; p.a+=p.sp*.01; if(p.u<0)p.u+=1; if(p.u>1)p.u-=1;
+    const rad=R+p.u*HW*.42; hx.fillStyle=`rgba(${col},${(1-p.u)*.6})`; hx.beginPath(); hx.arc(cxp+Math.cos(p.a)*rad,cyp+Math.sin(p.a)*rad*.62,p.sz,0,6.283); hx.fill(); }
+  const g=hx.createRadialGradient(cxp,cyp,R*.5,cxp,cyp,R*2.2); g.addColorStop(0,`rgba(${col},.32)`); g.addColorStop(1,`rgba(${col},0)`); hx.fillStyle=g; hx.beginPath(); hx.arc(cxp,cyp,R*2.2,0,6.283); hx.fill();
+  hx.globalCompositeOperation="source-over";
+  const o=hx.createRadialGradient(cxp-R*.3,cyp-R*.35,R*.1,cxp,cyp,R); o.addColorStop(0,"rgba(255,255,255,.55)"); o.addColorStop(.4,`rgba(${col},.8)`); o.addColorStop(1,`rgba(${col.map(c=>c*.35|0)},.95)`);
+  hx.fillStyle=o; hx.beginPath(); hx.arc(cxp,cyp,R,0,6.283); hx.fill();
+  hx.fillStyle="rgba(234,242,255,.75)"; hx.font=heroFont; hx.textAlign="center"; hx.fillText(PH[ph][0],cxp,cyp+R+30);
+}
+
+$("quickStart").onclick=()=>beginFlow("sigh",null,1);
+sizeHero(); render(); requestAnimationFrame(hero);
+if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
